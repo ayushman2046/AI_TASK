@@ -1,0 +1,80 @@
+name: PR Check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  pr-checks:
+    name: Pull Request Checks
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install black flake8 pylint pytest
+    
+    - name: Check code formatting
+      run: |
+        black --check app/ --line-length=120
+        echo "✅ Code formatting check passed"
+    
+    - name: Run linter
+      run: |
+        flake8 app/ --max-line-length=120 --statistics
+        echo "✅ Linting check passed"
+    
+    - name: Check for TODO/FIXME comments
+      run: |
+        grep -r "TODO\|FIXME" app/ || echo "No TODOs found"
+    
+    - name: PR size check
+      run: |
+        FILES_CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | wc -l)
+        LINES_CHANGED=$(git diff --stat origin/${{ github.base_ref }}...HEAD | tail -1 | awk '{print $4+$6}')
+        echo "Files changed: $FILES_CHANGED"
+        echo "Lines changed: $LINES_CHANGED"
+        
+        if [ $FILES_CHANGED -gt 50 ]; then
+          echo "⚠️ Warning: Large PR with $FILES_CHANGED files changed"
+        fi
+        
+        if [ $LINES_CHANGED -gt 1000 ]; then
+          echo "⚠️ Warning: Large PR with $LINES_CHANGED lines changed"
+        fi
+    
+    - name: Check for secrets in code
+      run: |
+        if grep -r "sk-[a-zA-Z0-9]\{20,\}" app/ ; then
+          echo "❌ Potential API key found in code!"
+          exit 1
+        fi
+        echo "✅ No secrets found in code"
+    
+    - name: Run quick tests
+      run: |
+        pytest tests/ -v --tb=short
+        echo "✅ Tests passed"
+    
+    - name: Comment PR
+      uses: actions/github-script@v6
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        script: |
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: '✅ All PR checks passed! Ready for review.'
+          })
