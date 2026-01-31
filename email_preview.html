@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .email-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background: #e9ecef;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .plain-text {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #2c3e50;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .html-preview {
+            min-height: 400px;
+        }
+        
+        .copy-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .copy-button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .copy-button:active {
+            transform: translateY(0);
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .info-box h3 {
+            color: #1976d2;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .info-box p {
+            color: #424242;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 Email Preview</h1>
+            <p>View your generated job application email</p>
+        </div>
+        
+        <div class="email-container">
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('html')">HTML Preview</div>
+                <div class="tab" onclick="showTab('plain')">Plain Text</div>
+                <div class="tab" onclick="showTab('code')">HTML Code</div>
+            </div>
+            
+            <div id="html-tab" class="tab-content active">
+                <div class="info-box">
+                    <h3>✨ Professional HTML Email</h3>
+                    <p>This is how your email will look in most email clients. It's responsive and works on mobile devices.</p>
+                </div>
+                <div class="html-preview" id="html-preview">
+                    <!-- HTML email will be inserted here -->
+                </div>
+                <button class="copy-button" onclick="copyHTML()">📋 Copy HTML</button>
+            </div>
+            
+            <div id="plain-tab" class="tab-content">
+                <div class="info-box">
+                    <h3>📄 Plain Text Version</h3>
+                    <p>This is the fallback version for email clients that don't support HTML.</p>
+                </div>
+                <div class="plain-text" id="plain-text">
+                    <!-- Plain text will be inserted here -->
+                </div>
+                <button class="copy-button" onclick="copyPlainText()">📋 Copy Plain Text</button>
+            </div>
+            
+            <div id="code-tab" class="tab-content">
+                <div class="info-box">
+                    <h3>💻 HTML Source Code</h3>
+                    <p>Copy this HTML code to use in your email client or send directly.</p>
+                </div>
+                <div class="code-block" id="html-code">
+                    <!-- HTML code will be inserted here -->
+                </div>
+                <button class="copy-button" onclick="copyHTMLCode()">📋 Copy HTML Code</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Sample data (replace with actual API response)
+        const emailData = {
+            subject: "Application for Senior Python Developer Position",
+            html: `<!-- HTML email will be loaded from API -->`,
+            plain_text: `Plain text email will be loaded from API`
+        };
+        
+        // Load email content
+        function loadEmail() {
+            // In production, this would fetch from your API
+            // For now, using sample data
+            document.getElementById('html-preview').innerHTML = emailData.html;
+            document.getElementById('plain-text').textContent = emailData.plain_text;
+            document.getElementById('html-code').textContent = emailData.html;
+        }
+        
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Copy functions
+        function copyHTML() {
+            navigator.clipboard.writeText(emailData.html).then(() => {
+                alert('✅ HTML email copied to clipboard!');
+            });
+        }
+        
+        function copyPlainText() {
+            navigator.clipboard.writeText(emailData.plain_text).then(() => {
+                alert('✅ Plain text email copied to clipboard!');
+            });
+        }
+        
+        function copyHTMLCode() {
+            navigator.clipboard.writeText(emailData.html).then(() => {
+                alert('✅ HTML code copied to clipboard!');
+            });
+        }
+        
+        // Load email on page load
+        window.onload = loadEmail;
+    </script>
+</body>
+</html>
